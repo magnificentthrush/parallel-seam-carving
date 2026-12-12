@@ -1,0 +1,7 @@
+# Built by make
+build/
+build-asan/
+build-tsan/
+
+__pycache__/
+*.zip

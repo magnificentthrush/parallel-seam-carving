@@ -1,0 +1,5 @@
+# Always use Linux line endings, also on Windows. The scripts and the Makefile
+# do not work in WSL with Windows line endings.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
