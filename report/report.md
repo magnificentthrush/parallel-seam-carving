@@ -1,6 +1,6 @@
 # Parallel seam carving with pthreads
 
-Course: Parallel Processing. Group members: **TODO (both): names and roll numbers**
+Course: Parallel Processing. Group members: **Yawar Kamal (2023763)** and **Muaz Nadeem (2023322)**
 
 ## 1. The problem
 
@@ -384,8 +384,8 @@ testing the code, understanding and explaining your stages, rewriting the drafts
 
 | Member | Part of the project |
 |---|---|
-| **TODO** (Member A) | Energy, removal and image handling (section 3), final timings and graphs (section 7), hardware (section 9) |
-| **TODO** (Member B) | Cost table, designs A and B, barriers (sections 2, 4, 5, 6 and 8) |
+| Muaz Nadeem (2023322), Member A | Energy, removal and image handling (section 3), final timings and graphs (section 7), hardware (section 9) |
+| Yawar Kamal (2023763), Member B | Cost table, designs A and B, barriers (sections 2, 4, 5, 6 and 8) |
 
 ## 11. Reused material
 
