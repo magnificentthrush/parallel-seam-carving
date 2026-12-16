@@ -1,0 +1,15 @@
+commands
+
+wsl make
+
+wsl build/seam_serial report/photo_original.jpg build/serial.png 400
+
+wsl build/seam_parallel report/photo_original.jpg build/parallel.png 400 8
+
+wsl build/seam_parallel report/photo_original.jpg build/rows.png 400 8 rows sleep
+
+
+//mug 
+wsl build/seam_serial photos/mug_4k.jpg build/mug_serial.png 400
+
+wsl build/seam_parallel photos/mug_4k.jpg build/mug_parallel.png 400 8
