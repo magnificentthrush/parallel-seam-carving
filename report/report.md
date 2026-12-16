@@ -10,11 +10,29 @@ everything, including faces and buildings, and cropping cuts off whole parts of 
 where it is noticed least. Repeated many times, this takes width out of plain areas such as sky or water
 and keeps the important objects at their original shape.
 
-![Original, plain resize, seam carving](serial_demo.png)
+![Lighthouse photo: original, plain resize, seam carving](photo_demo.jpg)
 
-*Left: original. Middle: plain resize to the same width. Right: our seam carving.*
+*Left: original photo, 1600x1067. Middle: plain resize to 1200 pixels wide. Right: our program after
+removing 400 seams, also 1200 wide. Photo: "St Mary's Lighthouse at high tide" by Garry Dawson, CC0
+(public domain), from Wikimedia Commons. Full-size files: `photo_original.jpg` and `photo_carved.jpg`.*
 
-**TODO (Member A):** replace or add the before and after pictures of your own photo (issue 4).
+In the plain resize, the lighthouse and the houses are squeezed by 25% like everything else. Seam carving
+keeps the lighthouse and the houses at almost their original width and takes the width out of the sea and
+the sky instead. It is not perfect: the large wave in the front is slightly bent, because the waves have
+high energy everywhere and some seams had to pass through them.
+
+```bash
+build/seam_serial   lighthouse.jpg serial.png 400        # 3.76 s
+build/seam_parallel lighthouse.jpg parallel.png 400 8    # 1.29 s with 8 threads
+cmp serial.png parallel.png && echo same                 # same
+```
+
+Both programs printed the same checksum (`29d802825b199421`), and the two PNG files are identical, byte
+for byte.
+
+![Generated test image: original, plain resize, seam carving](serial_demo.png)
+
+*The same comparison on a generated test image (`gen:` input), which the benchmarks use.*
 
 Each removed seam needs four steps over the whole image: score every pixel (energy), fill a table of the
 cheapest path to every pixel (cost), walk back up that table (backtrack), and delete the seam (removal).
@@ -380,7 +398,7 @@ time on the same CPUs, which matters for the results with 16 threads (sections 7
 
 **TODO (both):** Who did what. Be truthful and specific. Section 11 lists what the AI assistant did, so
 this section should say what each of you did yourselves: for example choosing the topic, checking and
-testing the code, understanding and explaining your stages, rewriting the drafts, and the photo in section 1.
+testing the code, understanding and explaining your stages, and rewriting the drafts.
 
 | Member | Part of the project |
 |---|---|
@@ -397,8 +415,10 @@ testing the code, understanding and explaining your stages, rewriting the drafts
 | B. Barney, "POSIX Threads Programming", Lawrence Livermore National Laboratory. https://hpc-tutorials.llnl.gov/posix/ | pthreads reference |
 | `pthread_barrier_wait` manual page. https://man7.org/linux/man-pages/man3/pthread_barrier_wait.3p.html | pthreads reference |
 | S. Barrett, `stb_image.h` v2.34 and `stb_image_write.h` v1.19 (MIT or public domain). https://github.com/nothings/stb | Reading and writing image files, code unchanged |
+| G. Dawson, "St Mary's Lighthouse at high tide", CC0 (public domain). https://commons.wikimedia.org/wiki/File:St_Mary%27s_Lighthouse_at_high_tide.jpg | The test photo in section 1 |
 | matplotlib (BSD-style licence). https://matplotlib.org | Drawing the graphs in section 7 |
-| Claude, an AI assistant by Anthropic | Topic search, plan, source code, tests, both benchmark scripts (`bench/design_compare.sh`, `bench/bench.sh`), the graph script (`bench/plot.py`), running the measurements, and drafts of sections 1, 2, 3, 4, 5, 6, 7, 8 and 9. **TODO (both):** adjust this to the course's rule on AI tools. |
+| Pillow (MIT-CMU licence). https://python-pillow.org | Putting the three photos of section 1 side by side |
+| Claude, an AI assistant by Anthropic | Topic search, plan, source code, tests, both benchmark scripts (`bench/design_compare.sh`, `bench/bench.sh`), the graph script (`bench/plot.py`), choosing and processing the test photo, running the measurements, and drafts of sections 1, 2, 3, 4, 5, 6, 7, 8 and 9. **TODO (both):** adjust this to the course's rule on AI tools. |
 
 ## 12. Complex computing problem
 

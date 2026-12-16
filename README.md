@@ -3,10 +3,9 @@
 Makes a photo narrower without squashing the important things in it.
 See `PROJECT_PLAN.md` for the design and who does what.
 
-**Status:** the code, tests, timings, graphs and drafts of all report sections are done. Still open:
-the photo of your own (issue 4), rewriting the AI drafts in your own words (issue 8), names,
-contributions and the AI rule (issue 9), and handing in (issue 10). `docs/STUDY_NOTES.md` helps with
-issues 1 and 7.
+**Status:** the code, tests, timings, graphs, test photo and drafts of all report sections are done.
+Still open: rewriting the AI drafts in your own words (issue 8), contributions and the AI rule
+(issue 9), and handing in (issue 10). `docs/STUDY_NOTES.md` helps with issues 1 and 7.
 
 ![Original, plain resize, seam carving](report/serial_demo.png)
 
