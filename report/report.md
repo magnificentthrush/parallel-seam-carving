@@ -4,7 +4,26 @@ Course: Parallel Processing. Group members: **TODO (both): names and roll number
 
 ## 1. The problem
 
-**TODO (Member A):** What seam carving does and why it is useful. Show the before and after pictures.
+A picture often has to fit a different width, for example on a phone screen. Scaling it squashes
+everything, including faces and buildings, and cropping cuts off whole parts of it. **Seam carving**
+(Avidan and Shamir, 2007) makes the picture narrower by removing one pixel from every row, along the path
+where it is noticed least. Repeated many times, this takes width out of plain areas such as sky or water
+and keeps the important objects at their original shape.
+
+![Original, plain resize, seam carving](serial_demo.png)
+
+*Left: original. Middle: plain resize to the same width. Right: our seam carving.*
+
+**TODO (Member A):** replace or add the before and after pictures of your own photo (issue 4).
+
+Each removed seam needs four steps over the whole image: score every pixel (energy), fill a table of the
+cheapest path to every pixel (cost), walk back up that table (backtrack), and delete the seam (removal).
+For a 3840x2160 picture that is about 8 million pixels per seam, and 100 seams mean 100 rounds. That is
+enough work to be worth running in parallel, and the cost step makes it interesting, because each of its
+rows depends on the row above (section 2).
+
+Our program is written in C with POSIX threads (pthreads). `seam_serial` is the reference.
+`seam_parallel` must produce exactly the same image, byte for byte, with any number of threads.
 
 ## 2. How one seam is found
 
@@ -31,8 +50,38 @@ problem.
 
 ## 3. Energy and removal
 
-**TODO (Member A):** How a pixel's energy is calculated, how both stages are split by rows, and why
-this needs no extra coordination inside the stage.
+**Energy** (`src/energy.c`) measures how much a pixel stands out. It is the colour difference between the
+left and right neighbours plus the difference between the upper and lower neighbours, added up over red,
+green and blue:
+
+```
+energy = sum over r, g, b of |left - right| + |above - below|
+```
+
+At the edge of the image, a missing neighbour is replaced by the pixel itself. Everything is an integer,
+so there is no rounding and serial and parallel results can be compared exactly.
+
+**Removal** (`src/remove.c`) deletes the pixel `seam[row]` in each row and moves the rest of the row one
+pixel to the left. The source and destination of that move overlap, so we use `memmove`, which is defined
+for overlapping memory, and not `memcpy`, which is not. The rows keep their original length in memory
+(the *stride*) and only the width shrinks, so nothing has to be copied to a new buffer.
+
+**How both stages are split.** Every thread gets a fixed block of rows, computed once with
+`split_range(height, threads, id)`. Thread `i` gets the rows from `height*i/threads` up to
+`height*(i+1)/threads`. With 517 rows and 7 threads that gives 73, 74, 74, 74, 74, 74 and 74 rows: the
+blocks touch without a gap or overlap and differ by at most one row.
+
+**Why no coordination is needed inside these stages.** In the energy stage, every thread *writes* only the
+energy of its own rows. It *reads* pixels, including one row of each neighbouring block, but nobody writes
+pixels in this stage, and reading shared memory at the same time is safe. In the removal stage, every
+thread reads the seam and changes only the pixels of its own rows. So within each stage no two threads
+touch the same memory with a write. The coordination is only needed *between* stages:
+
+- after energy, because the cost table reads energy values of other threads' rows;
+- after backtracking, because every thread reads the seam that thread 0 wrote;
+- after removal, because the next energy stage reads one row of each neighbour. Without this barrier, a
+  thread could read a neighbour's row before or after the seam was removed from it, and every later seam
+  could change. Our tests confirm this (section 6).
 
 ## 4. Two ways to share the cost table
 
@@ -139,7 +188,75 @@ it. Correct output alone does not prove that a parallel program is correct.
 
 ## 7. Results and trends
 
-**TODO (Member A):** Speedup for three image sizes, graphs, trends and outliers.
+Measured with `bench/bench.sh`, raw data in `bench/results.csv`, graphs drawn by `bench/plot.py`. We
+compared the serial program with our best parallel version (design B, triangles, with the spinning
+barrier and the automatic strip height). Every size had 100 seams removed, and every configuration ran
+5 times. The runs were interleaved: run 1 of every configuration, then run 2 of every configuration, and
+so on. **All 90 runs produced the same image as the serial program.**
+
+Speedup = median serial time / median parallel time. The times include creating and joining the threads
+and all waiting at barriers, but not opening the image.
+
+| Size | Serial | 1 thread | 2 threads | 4 threads | 8 threads | 16 threads |
+|---|---|---|---|---|---|---|
+| 960x540 | 0.323 s | 0.309 s (1.04x) | 0.183 s (1.76x) | 0.134 s (2.41x) | **0.091 s (3.57x)** | 1.397 s (0.23x) |
+| 1920x1080 | 1.203 s | 1.381 s (0.87x) | 0.815 s (1.48x) | 0.527 s (2.28x) | **0.383 s (3.14x)** | 1.257 s (0.96x) |
+| 3840x2160 | 5.185 s | 5.550 s (0.93x) | 3.591 s (1.44x) | 2.046 s (2.53x) | **1.664 s (3.12x)** | 3.861 s (1.34x) |
+
+![Speedup against threads](speedup.png)
+
+![Time of each stage](stages.png)
+
+### Trends
+
+- **More threads help up to 8.** The speedup grows from about 1.5 with 2 threads to about 3.1–3.6 with 8
+  threads, for every size. It stays far below the ideal line, and each doubling of the threads gains less
+  than the one before.
+- **One thread is a little slower than serial** at the two larger sizes (0.87x and 0.93x). The parallel
+  program with one thread does the same work, but it also creates a thread and goes through the
+  barriers of the triangle design. This is the cost of the parallel structure itself.
+- **The stages do not scale equally** (graph of the stages, and the stage times at 8 threads). Energy is
+  4.2–4.5 times as fast as serial at every size, but the cost table only 1.5–2.0 times. Removal reaches
+  4.7x at the smallest size but only about 2x at the larger ones. So the cost table, which needs barriers
+  inside the stage, limits the whole program, as section 8 explains. Backtracking is done by thread 0
+  alone and does not get faster, but it takes less than 1% of the time.
+- **The image size makes little difference to the speedup.** We expected larger images to scale better,
+  because each barrier is paid for more work. With 8 threads, the smallest image was actually the best
+  (3.57x), and 1920x1080 and 3840x2160 were about equal (3.14x and 3.12x). A likely reason is memory: the
+  4K image and its two tables use about 90 MB, far more than the 16 MB L3 cache, so the threads share the
+  memory bandwidth, while the small image's tables (about 4 MB) fit in the cache. We did not measure this
+  directly.
+
+### 16 threads
+
+With 16 threads, the program becomes much slower than with 8, and at 960x540 even 4 times slower than
+serial. Almost all of the extra time is in the cost table, which is the stage with the barriers. The
+computer has 8 cores and 16 logical CPUs, and WSL and Windows run their own programs on the same CPUs.
+With 16 threads there is no CPU left over, so whenever Windows interrupts one of our threads, all 15
+others spin at the next barrier until it runs again. Spinning threads also take CPU time from the thread
+they are waiting for. The smallest image suffers most, because it has the least work between two
+barriers. Section 8 shows the same effect for both designs. **For this computer, 8 threads (one per core)
+is the best choice.**
+
+### Outliers
+
+![Spread of the single runs](spread.png)
+
+We kept all runs in the data. Runs that are more than 10% away from the median of their configuration
+are listed by `bench/plot.py`. The most important ones:
+
+- **Run 5 at 3840x2160:** all parallel configurations were much slower than in the other runs (8 threads:
+  4.99 s instead of 1.4–2.1 s, 16 threads: 14.3 s), but the serial program in the same run was normal
+  (5.07 s). This looks like another program using several CPUs during that run. One thread can still find
+  a free CPU, but the parallel version waits at every barrier for its slowest thread. Because we use the
+  median, this run does not change the result much.
+- **16 threads:** the runs vary by a factor of 2 to 10 (at 960x540 from 0.30 s to 3.25 s). This is the
+  same effect as described above.
+- **Serial runs** vary by at most about 13%, and most parallel runs with up to 8 threads by less than 20%.
+
+The speedup at 8 threads here (3.14x at 1920x1080) is a little lower than in section 8 (3.38x), which was
+measured on another day with fewer runs. Both are medians of the same program, so the difference shows
+how much the results depend on what else the computer is doing.
 
 ## 8. Design comparison and bottleneck
 
@@ -243,11 +360,32 @@ this explanation, because the interruption comes from outside our program.
 
 ## 9. Hardware
 
-**TODO (Member A):** CPU, cores, caches, memory, operating system and compiler.
+All timings, both in section 7 (`bench/results.csv`) and in section 8 (`bench/design_compare.csv`), were
+measured on the same laptop.
+
+| Part | Details |
+|---|---|
+| Computer | ASUS TUF Gaming A15 (FA507NUR) laptop |
+| CPU | AMD Ryzen 7 7435HS, 8 cores, 2 threads per core, 16 logical CPUs, base clock 3.1 GHz |
+| Caches | L1 data 32 KiB per core, L2 512 KiB per core (4 MiB in total), L3 16 MiB shared |
+| Memory | 16 GB in the laptop. WSL was given 5.8 GiB. |
+| Operating system | Windows 11 Home, with Ubuntu 24.04.3 LTS on WSL 2 (Linux kernel 6.18.33.2-microsoft-standard-WSL2) |
+| CPUs visible in Linux | 16 (`nproc`), after setting `processors=16` in `.wslconfig` |
+| Compiler | gcc 13.3.0, with `-O2 -march=native -pthread` |
+
+The programs ran inside WSL 2, which is a virtual machine. Windows and its programs kept running at the same
+time on the same CPUs, which matters for the results with 16 threads (sections 7 and 8).
 
 ## 10. Contributions
 
-**TODO (both):** Who did what. Be truthful and specific.
+**TODO (both):** Who did what. Be truthful and specific. Section 11 lists what the AI assistant did, so
+this section should say what each of you did yourselves: for example choosing the topic, checking and
+testing the code, understanding and explaining your stages, rewriting the drafts, and the photo in section 1.
+
+| Member | Part of the project |
+|---|---|
+| **TODO** (Member A) | Energy, removal and image handling (section 3), final timings and graphs (section 7), hardware (section 9) |
+| **TODO** (Member B) | Cost table, designs A and B, barriers (sections 2, 4, 5, 6 and 8) |
 
 ## 11. Reused material
 
@@ -259,7 +397,8 @@ this explanation, because the interruption comes from outside our program.
 | B. Barney, "POSIX Threads Programming", Lawrence Livermore National Laboratory. https://hpc-tutorials.llnl.gov/posix/ | pthreads reference |
 | `pthread_barrier_wait` manual page. https://man7.org/linux/man-pages/man3/pthread_barrier_wait.3p.html | pthreads reference |
 | S. Barrett, `stb_image.h` v2.34 and `stb_image_write.h` v1.19 (MIT or public domain). https://github.com/nothings/stb | Reading and writing image files, code unchanged |
-| Claude, an AI assistant by Anthropic | Topic search, plan, source code, tests and drafts of sections 2, 4, 5, 6 and 8. **TODO (both):** adjust this to the course's rule on AI tools. |
+| matplotlib (BSD-style licence). https://matplotlib.org | Drawing the graphs in section 7 |
+| Claude, an AI assistant by Anthropic | Topic search, plan, source code, tests, both benchmark scripts (`bench/design_compare.sh`, `bench/bench.sh`), the graph script (`bench/plot.py`), running the measurements, and drafts of sections 1, 2, 3, 4, 5, 6, 7, 8 and 9. **TODO (both):** adjust this to the course's rule on AI tools. |
 
 ## 12. Complex computing problem
 

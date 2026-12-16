@@ -1,5 +1,10 @@
 # Tasks for Member A
 
+> **Update:** parts 2 and 3 (`bench/bench.sh`, `bench/plot.py`) and drafts of report sections 1, 3, 7
+> and 9 were done by the AI assistant. What is left for you: understand the code (part 1, see
+> `docs/STUDY_NOTES.md`), your own photo (issue 4), and checking and rewriting the drafts of your sections
+> in your own words.
+
 Member B's part (cost table, both designs, barriers, tests) is finished.
 These parts are yours. Nothing here needs changes to the code in `src/`.
 

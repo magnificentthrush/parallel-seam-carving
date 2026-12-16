@@ -3,6 +3,7 @@
 # make test-asan  the same tests with memory and undefined-behaviour checks
 # make test-tsan  the same tests with a data race check (ThreadSanitizer)
 # make clean      delete everything that was built
+# make zip        pack the last commit into parallel-seam-carving.zip for handing in
 
 CC      = gcc
 OPT     = -O2 -march=native
@@ -49,5 +50,10 @@ test-tsan:
 clean:
 	rm -rf build build-asan build-tsan
 
-.PHONY: all test test-asan test-tsan clean
+# Only committed files go into the ZIP, so commit everything first.
+zip:
+	git archive --format=zip --prefix=parallel-seam-carving/ -o parallel-seam-carving.zip HEAD
+	@echo "wrote parallel-seam-carving.zip from commit $$(git rev-parse --short HEAD)"
+
+.PHONY: all test test-asan test-tsan clean zip
 -include $(wildcard $(BUILD)/*.d)

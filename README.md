@@ -3,9 +3,10 @@
 Makes a photo narrower without squashing the important things in it.
 See `PROJECT_PLAN.md` for the design and who does what.
 
-**Status:** the serial program, both parallel designs and Member B's report sections are done.
-The best version is about 3.4 times as fast as serial with 8 threads. Member A's part is listed in
-`FRIEND_TASKS.md`.
+**Status:** the code, tests, timings, graphs and drafts of all report sections are done. Still open:
+the photo of your own (issue 4), rewriting the AI drafts in your own words (issue 8), names,
+contributions and the AI rule (issue 9), and handing in (issue 10). `docs/STUDY_NOTES.md` helps with
+issues 1 and 7.
 
 ![Original, plain resize, seam carving](report/serial_demo.png)
 
@@ -67,7 +68,13 @@ make test-tsan   # the same tests, plus a data race check (takes about 7 minutes
 | `src/main_parallel.c` | The pthreads program, with designs A and B |
 | `src/barrier.c` | The sleeping and the spinning barrier |
 | `bench/design_compare.sh` | Measures the design choices, about 10 minutes. Results: `bench/design_compare.csv` |
+| `bench/bench.sh` | Final timings, serial against the best version, a few minutes. Results: `bench/results.csv` |
+| `bench/plot.py` | Draws the graphs of report section 7 from `bench/results.csv` (needs matplotlib) |
 | `report/report.md` | The report |
+| `docs/STUDY_NOTES.md` | Answers to the questions in issues 1 and 7, to check against the code |
+
+To hand in, commit everything and run `make zip`. It packs the last commit into
+`parallel-seam-carving.zip`.
 
 ## Reused material
 

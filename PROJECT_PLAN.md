@@ -81,7 +81,7 @@ src/main_parallel.c pthreads program: Design A and Design B          (B)
 tests/test_stages.c checks each stage against every possible seam    (B)
 tests/run_tests.sh  correctness tests on the programs                (B)
 bench/design_compare.sh  measures designs, barriers, strip heights   (B)
-bench/bench.sh      final timings to CSV;  bench/plot.py  graphs     (A, to do)
+bench/bench.sh      final timings to CSV;  bench/plot.py  graphs     (done)
 third_party/        stb_image.h, stb_image_write.h (credited)
 Makefile  README.md  report
 ```
