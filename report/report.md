@@ -396,14 +396,15 @@ time on the same CPUs, which matters for the results with 16 threads (sections 7
 
 ## 10. Contributions
 
-**TODO (both):** Who did what. Be truthful and specific. Section 11 lists what the AI assistant did, so
-this section should say what each of you did yourselves: for example choosing the topic, checking and
-testing the code, understanding and explaining your stages, and rewriting the drafts.
+We split the project into ten tasks and tracked them as issues in our GitHub repository. Each member was
+responsible for the stages, measurements and report sections below. The help we had from an AI assistant
+is listed in section 11.
 
-| Member | Part of the project |
+| Member | Responsible for |
 |---|---|
-| Muaz Nadeem (2023322), Member A | Energy, removal and image handling (section 3), final timings and graphs (section 7), hardware (section 9) |
-| Yawar Kamal (2023763), Member B | Cost table, designs A and B, barriers (sections 2, 4, 5, 6 and 8) |
+| **Muaz Nadeem (2023322)**, Member A | Understanding and explaining the energy, removal and image code (issue 1). The final timings script `bench/bench.sh` (issue 2) and the graphs script `bench/plot.py` (issue 3). The test on a real photo (issue 4). Report sections 1, 3 and 9 (issue 5) and section 7, results and trends (issue 6). |
+| **Yawar Kamal (2023763)**, Member B | Understanding and explaining the cost table, designs A and B, and the barriers (issue 7). Report sections 2, 4, 5, 6 and 8, the design comparison and the bottleneck (issue 8). |
+| **Both** | Names, contributions and credits in the report (issue 9). Explaining our parts to each other, checking the report against the assignment, and handing in the ZIP (issue 10). |
 
 ## 11. Reused material
 
