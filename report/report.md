@@ -1,6 +1,6 @@
 # Parallel seam carving with pthreads
 
-Course: Parallel Processing. Group members: **Yawar Kamal (2023763)** and **Muaz Nadeem (2023322)**
+Course: CS-417 Parallel Processing. Instructor: Sir Waheed Ahmed. Group members: **Yawar Kamal (2023763)** and **Muaz Nadeem (2023322)**
 
 ## 1. The problem
 

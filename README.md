@@ -69,7 +69,8 @@ make test-tsan   # the same tests, plus a data race check (takes about 7 minutes
 | `bench/design_compare.sh` | Measures the design choices, about 10 minutes. Results: `bench/design_compare.csv` |
 | `bench/bench.sh` | Final timings, serial against the best version, a few minutes. Results: `bench/results.csv` |
 | `bench/plot.py` | Draws the graphs of report section 7 from `bench/results.csv` (needs matplotlib) |
-| `report/report.md` | The report |
+| `report/report.md` | The report. Edit this file. |
+| `report/report.docx` | The report as a Word file with the GIKI title page. Rebuild after editing `report.md`: `node report/build_docx.js` (needs the `docx` npm package) |
 | `docs/STUDY_NOTES.md` | Answers to the questions in issues 1 and 7, to check against the code |
 
 To hand in, commit everything and run `make zip`. It packs the last commit into
